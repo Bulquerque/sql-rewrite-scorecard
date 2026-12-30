@@ -47,6 +47,15 @@ class TestSarif(unittest.TestCase):
         self.assertEqual(loc["artifactLocation"]["uri"], path.as_uri())
         self.assertEqual(loc["region"]["startLine"], 2)
 
+    def test_bom_before_comment_keeps_statement_line(self) -> None:
+        path = Path(self.args[1]).with_name("query.sql")
+        path.write_text("-- heading\nSELECT COUNT(x) FROM t;", encoding="utf-8-sig")
+        code, out, err = run_cli([*self.args, "--sql-file", str(path), "--format", "sarif"])
+        self.assertEqual((code, err), (1, ""))
+        (result,) = json.loads(out)["runs"][0]["results"]
+        location = result["locations"][0]["physicalLocation"]
+        self.assertEqual(location["region"]["startLine"], 2)
+
     def test_warn_only_keeps_inline_result(self) -> None:
         code, out, _ = run_cli([*self.args, *self.blocked, "--warn-only", "--format", "sarif"])
         self.assertEqual(code, 0)

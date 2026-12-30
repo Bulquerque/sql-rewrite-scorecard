@@ -309,7 +309,7 @@ def scan_sql_path(
 
     findings: list[QueryFinding] = []
     for file_path in files:
-        sql_text = file_path.read_text(encoding="utf-8")
+        sql_text = file_path.read_text(encoding="utf-8-sig")
         findings.extend(scan_sql_text(conn, sql_text, source=file_path.as_posix(), rules=active_rules))
     return findings
 
